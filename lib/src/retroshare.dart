@@ -109,7 +109,7 @@ class RsEvents {
       final request = http.Request('GET', Uri.parse(reqUrl));
       request.headers.addAll({
         HttpHeaders.authorizationHeader:
-            'Basic ${base64.encode(utf8.encode('$authToken'))}',
+            'Basic ${base64.encode(utf8.encode(authToken.toString()))}',
         HttpHeaders.contentTypeHeader: 'application/json',
         HttpHeaders.acceptHeader: 'text/event-stream', // Important for SSE
         HttpHeaders.cacheControlHeader: 'no-cache', // Important for SSE
@@ -249,14 +249,18 @@ Future<Map<String, dynamic>> rsApiCall(
 }) async {
   final httpClient = client ?? http.Client();
   try {
-    final reqUrl = 'http://localhost:9092$path';
+    final reqUrl = getRetroshareServicePrefix() + path;
+    final Map<String, String> headers = {
+      HttpHeaders.contentTypeHeader: 'application/json',
+    };
+    if (authToken != null) {
+      headers[HttpHeaders.authorizationHeader] =
+          'Basic ${base64.encode(utf8.encode(authToken.toString()))}';
+    }
     final response = await httpClient.post(
       Uri.parse(reqUrl),
       body: jsonEncode(params ?? {}),
-      headers: {
-        HttpHeaders.authorizationHeader:
-            'Basic ${base64.encode(utf8.encode('$authToken'))}',
-      },
+      headers: headers,
     );
 
     if (response.statusCode == 200) {
@@ -1890,10 +1894,10 @@ class RsFiles {
 class RsJsonApi {
   static Future<bool> isAuthTokenValid(AuthToken authToken) async {
     final response = await http.get(
-      Uri.parse('http://localhost:9092/RsJsonApi/getAuthorizedTokens'),
+      Uri.parse('${getRetroshareServicePrefix()}/RsJsonApi/getAuthorizedTokens'),
       headers: {
         HttpHeaders.authorizationHeader:
-            'Basic ${base64.encode(utf8.encode('$authToken'))}',
+            'Basic ${base64.encode(utf8.encode(authToken.toString()))}',
       },
     );
 
@@ -1909,7 +1913,7 @@ class RsJsonApi {
     AuthToken authToken,
   ) async {
     final response = await http.get(
-      Uri.parse('http://localhost:9092/RsJsonApi/getAuthorizedTokens'),
+      Uri.parse('${getRetroshareServicePrefix()}/RsJsonApi/getAuthorizedTokens'),
       headers: {
         HttpHeaders.authorizationHeader:
             'Basic ${base64.encode(utf8.encode('$locationId:$password'))}',
@@ -1938,11 +1942,12 @@ class RsJsonApi {
     AuthToken authToken,
   ) async {
     final response = await http.post(
-      Uri.parse('http://localhost:9092/RsJsonApi/authorizeUser'),
-      body: json.encode({'token': '$authToken'}),
+      Uri.parse('${getRetroshareServicePrefix()}/RsJsonApi/authorizeUser'),
+      body: json.encode({'token': authToken.toString()}),
       headers: {
         HttpHeaders.authorizationHeader:
             'Basic ${base64.encode(utf8.encode('$locationId:$password'))}',
+        HttpHeaders.contentTypeHeader: 'application/json',
       },
     );
 

@@ -22,6 +22,6 @@ class AuthToken with _$AuthToken {
   // If this specific format is *really* desired, override it:
   // @override
   // String toString() => authToken;
-  // Otherwise, let freezed generate its toString() which includes all fields.
-  // For now, let's let freezed generate its own.
+  @override
+  String toString() => '$username:$password';
 }
